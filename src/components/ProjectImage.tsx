@@ -35,7 +35,8 @@ export default function ProjectImage({ url, title, className }: ProjectImageProp
     return [...local, microlinkFallback];
   }, [slug, url]);
 
-  const [sourceIndex, setSourceIndex] = useState(0);
+  const [imageState, setImageState] = useState({ url, sourceIndex: 0 });
+  const sourceIndex = imageState.url === url ? imageState.sourceIndex : 0;
   const exhausted = sourceIndex >= sources.length;
 
   if (exhausted) {
@@ -51,7 +52,12 @@ export default function ProjectImage({ url, title, className }: ProjectImageProp
       src={sources[sourceIndex]}
       alt={`Homepage preview of ${title}`}
       loading="lazy"
-      onError={() => setSourceIndex((i) => i + 1)}
+      onError={() =>
+        setImageState((current) => ({
+          url,
+          sourceIndex: current.url === url ? current.sourceIndex + 1 : 1,
+        }))
+      }
       className={className}
     />
   );
