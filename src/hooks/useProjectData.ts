@@ -21,6 +21,7 @@ const REQUEST_TIMEOUT_MS = 8000;
 /** Shared across component instances so a URL is never fetched twice. */
 const metaCache = new Map<string, ProjectData>();
 const inFlight = new Map<string, Promise<ProjectData>>();
+let metadataQueue: Promise<void> = Promise.resolve();
 
 function buildFallback(sourceUrl: string): ProjectData {
   const domain = getDisplayDomain(sourceUrl);
@@ -37,7 +38,7 @@ async function fetchMeta(sourceUrl: string): Promise<ProjectData> {
   if (metaCache.has(sourceUrl)) return metaCache.get(sourceUrl)!;
   if (inFlight.has(sourceUrl)) return inFlight.get(sourceUrl)!;
 
-  const request = (async () => {
+  const request = metadataQueue.then(async () => {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
@@ -67,8 +68,12 @@ async function fetchMeta(sourceUrl: string): Promise<ProjectData> {
     } finally {
       clearTimeout(timeout);
     }
-  })();
+  });
 
+  metadataQueue = request.then(
+    () => undefined,
+    () => undefined
+  );
   inFlight.set(sourceUrl, request);
   try {
     return await request;
