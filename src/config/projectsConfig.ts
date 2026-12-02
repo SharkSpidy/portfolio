@@ -4,9 +4,11 @@
  * =============================================================================
  *
  * Drop a live URL in this array and the app takes care of the rest:
- *   1. Fetches the OG title + description + a live screenshot via Microlink.
- *   2. Renders a fully-styled ProjectCard with a skeleton loader while it fetches.
- *   3. Handles failures gracefully with a fallback card.
+ *   1. Deals it as a new playing card in the project deck (rank and suit are automatic).
+ *   2. Fetches the title + description from the live site via Microlink.
+ *   3. Shows its screenshot: /public/assets/images/{name}.png if present
+ *      (run `npm run shots` to capture them all), otherwise a live screenshot.
+ *   4. Clicking the card flips it open full-screen with the project inside.
  *
  * No other file needs to change when you add a new project.
  */

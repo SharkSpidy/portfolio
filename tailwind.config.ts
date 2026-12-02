@@ -19,9 +19,18 @@ export default {
         hot: token("hot"),
       },
       fontFamily: {
-        display: ['"Bricolage Grotesque"', "system-ui", "sans-serif"],
-        sans: ["Inter", "system-ui", "sans-serif"],
-        mono: ['"JetBrains Mono"', "ui-monospace", "monospace"],
+        // Self-hosted via @fontsource (imported in main.tsx)
+        display: ['"Fraunces Variable"', "Georgia", "serif"],
+        sans: ['"Gabarito Variable"', "system-ui", "sans-serif"],
+        mono: ['"Spline Sans Mono Variable"', "ui-monospace", "monospace"],
+      },
+      // One easing curve for every transition so the whole site moves the same way
+      transitionTimingFunction: {
+        DEFAULT: "cubic-bezier(0.22, 1, 0.36, 1)",
+        smooth: "cubic-bezier(0.22, 1, 0.36, 1)",
+      },
+      transitionDuration: {
+        DEFAULT: "350ms",
       },
       letterSpacing: {
         widest2: "0.22em",

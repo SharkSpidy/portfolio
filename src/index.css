@@ -36,7 +36,13 @@
 
   body {
     @apply bg-bg text-fg font-sans antialiased;
-    transition: background-color 0.3s ease, color 0.3s ease;
+    transition: background-color 0.5s ease, color 0.5s ease;
+  }
+
+  /* Fraunces has "soft" and "wonky" axes: rounder, quirkier letterforms */
+  .font-display {
+    font-variation-settings: "SOFT" 100, "WONK" 1;
+    font-optical-sizing: auto;
   }
 
   ::selection {
@@ -106,11 +112,19 @@
   }
 
   .btn {
-    @apply inline-flex items-center gap-2 rounded-md px-5 py-3 font-mono text-xs uppercase tracking-widest2 transition-all duration-200;
+    @apply inline-flex items-center gap-2 rounded-md px-5 py-3 font-mono text-xs uppercase tracking-widest2 transition-all duration-300;
   }
   .btn-primary {
     @apply bg-accent text-on-accent hover:-translate-y-0.5 hover:shadow-[0_8px_24px_-8px_rgb(var(--accent)/0.6)];
   }
+  /* The face-down side of a playing card: a lattice in the accent colour */
+  .card-back {
+    background-color: rgb(var(--surface));
+    background-image:
+      repeating-linear-gradient(45deg, rgb(var(--accent) / 0.22) 0 1px, transparent 1px 9px),
+      repeating-linear-gradient(-45deg, rgb(var(--accent) / 0.22) 0 1px, transparent 1px 9px);
+  }
+
   .btn-ghost {
     @apply border border-line text-fg hover:border-accent hover:text-accent;
   }

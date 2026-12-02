@@ -21,7 +21,7 @@ export default function ExperienceSection() {
             initial={{ scaleY: 0 }}
             whileInView={{ scaleY: 1 }}
             viewport={{ once: true }}
-            transition={{ duration: 1.1, ease: "easeOut" }}
+            transition={{ duration: 1.6, ease: [0.22, 1, 0.36, 1] }}
           />
 
           {EXPERIENCE.map((job, i) => (

@@ -12,9 +12,9 @@ const STATS = [
 ];
 
 const rise = (delay: number) => ({
-  initial: { opacity: 0, y: 16 },
+  initial: { opacity: 0, y: 24 },
   animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] as const },
+  transition: { duration: 0.95, delay: delay + 0.1, ease: [0.22, 1, 0.36, 1] as const },
 });
 
 export default function Hero() {
@@ -68,7 +68,7 @@ export default function Hero() {
           <motion.div
             initial={{ opacity: 0, scale: 0.85 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.7, delay: 0.35 }}
+            transition={{ duration: 1.1, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
             className="relative mx-auto flex h-52 w-52 shrink-0 items-center justify-center lg:mx-0 lg:h-64 lg:w-64"
             aria-label="Open for freelance work"
           >
