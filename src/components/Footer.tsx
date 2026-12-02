@@ -57,7 +57,7 @@ export default function Footer() {
         </Reveal>
 
         <p className="mt-16 font-mono text-[11px] text-muted">
-          © {new Date().getFullYear()} {SITE.name}. Built with React, TypeScript and Tailwind CSS.
+          © {new Date().getFullYear()} {SITE.name}. Built with ❤️
         </p>
       </div>
     </footer>
