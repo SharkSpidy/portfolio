@@ -23,4 +23,5 @@ export const PROJECT_URLS: string[] = [
   "https://luxebyzaruni-sample.vercel.app/",
   "https://joystick-ae-org.vercel.app/",
   "https://eventurex25.github.io/",
+  "https://cleanourkochibillingtool.vercel.app/",
 ];
