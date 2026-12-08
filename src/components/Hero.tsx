@@ -6,6 +6,7 @@ import { RESUME_HREF } from "../config/resumeConfig";
 import { introBase } from "../utils/intro";
 import FreelanceBadge from "./FreelanceBadge";
 import CountUp from "./CountUp";
+import RobotName from "./RobotName";
 
 const STACK = ["React", "Next.js", "TypeScript", "Node.js", "Tailwind CSS", "Supabase"];
 
@@ -39,7 +40,7 @@ export default function Hero({ onIntroDone }: { onIntroDone: () => void }) {
   return (
     <section
       ref={sectionRef}
-      className="relative flex min-h-screen flex-col justify-center overflow-hidden px-6 pt-28 pb-20 sm:px-10 lg:px-16"
+      className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden px-6 pb-16 pt-24 sm:px-10 sm:pb-20 sm:pt-28 lg:px-16"
     >
       <motion.div
         aria-hidden
@@ -63,36 +64,18 @@ export default function Hero({ onIntroDone }: { onIntroDone: () => void }) {
       </div>
 
       <motion.div className="relative mx-auto w-full max-w-6xl" style={{ y: heroY, scale: heroScale, opacity: heroOpacity }}>
-        <div className="flex flex-col gap-12 lg:flex-row lg:items-center lg:justify-between">
-          <div className="max-w-2xl">
+        <div className="flex flex-col gap-8 sm:gap-12 lg:flex-row lg:items-center lg:justify-between">
+          <div className="order-2 max-w-2xl lg:order-1">
             <motion.p {...rise(0)} className="font-mono text-sm text-muted">
               <span className="text-accent">~/</span>kochi-kerala
               <span className="ml-1 inline-block h-4 w-2 translate-y-0.5 bg-accent animate-blink" aria-hidden />
             </motion.p>
 
-            <h1 className="mt-5 font-display text-6xl font-semibold leading-[0.95] tracking-tight text-fg sm:text-7xl lg:text-8xl">
-              {/* Each line rises out from behind its own mask */}
-              <span className="-mb-[0.12em] block overflow-hidden pb-[0.12em]">
-                <motion.span
-                  className="block"
-                  initial={{ y: "110%" }}
-                  animate={{ y: 0 }}
-                  transition={{ duration: 1.1, delay: base + 0.1, ease: EASE }}
-                >
-                  Joseph
-                </motion.span>
-              </span>
-              <span className="-mb-[0.12em] block overflow-hidden pb-[0.12em] text-accent">
-                <motion.span
-                  className="block"
-                  initial={{ y: "110%" }}
-                  animate={{ y: 0 }}
-                  transition={{ duration: 1.1, delay: base + 0.22, ease: EASE }}
-                >
-                  Shibu
-                </motion.span>
-              </span>
-            </h1>
+            <RobotName
+              start={base}
+              className="mt-5 font-display text-[3.4rem] font-semibold leading-[0.95] tracking-tight text-fg min-[400px]:text-6xl sm:text-7xl lg:text-8xl"
+              lines={[{ text: "Joseph" }, { text: "Shibu", className: "text-accent" }]}
+            />
 
             <motion.p {...rise(0.2)} className="mt-6 font-display text-xl text-fg sm:text-2xl">
               {SITE.role}. I build things for the web and keep teams moving.
@@ -121,21 +104,21 @@ export default function Hero({ onIntroDone }: { onIntroDone: () => void }) {
 
         <motion.div
           {...rise(0.5)}
-          className="mt-16 grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-3"
+          className="mt-12 grid grid-cols-3 gap-px overflow-hidden rounded-lg border border-line bg-line sm:mt-16"
         >
           {STATS.map((s) => (
-            <div key={s.label} className="bg-surface px-6 py-5 transition-colors duration-500 hover:bg-bg">
-              <p className="font-display text-3xl font-semibold tabular-nums text-fg">
+            <div key={s.label} className="bg-surface px-3 py-4 transition-colors duration-500 hover:bg-bg sm:px-6 sm:py-5">
+              <p className="font-display text-2xl font-semibold tabular-nums text-fg sm:text-3xl">
                 <CountUp value={s.value} delay={base + 0.7} />
               </p>
-              <p className="mt-1 text-sm text-muted">{s.label}</p>
+              <p className="mt-1 text-xs leading-snug text-muted sm:text-sm">{s.label}</p>
             </div>
           ))}
         </motion.div>
 
-        <motion.div {...rise(0.6)} className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2">
+        <motion.div {...rise(0.6)} className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 sm:gap-x-5">
           {STACK.map((tech, i) => (
-            <span key={tech} className="flex items-center gap-5 font-mono text-xs text-muted">
+            <span key={tech} className="flex items-center gap-4 font-mono text-xs text-muted sm:gap-5">
               {tech}
               {i < STACK.length - 1 && <span className="text-accent">/</span>}
             </span>

@@ -16,7 +16,7 @@ const chipItem: Variants = {
 
 export default function About() {
   return (
-    <section id="about" className="border-t border-line px-6 py-24 sm:px-10 lg:px-16">
+    <section id="about" className="border-t border-line px-6 py-20 sm:px-10 sm:py-24 lg:px-16">
       <div className="mx-auto max-w-6xl">
         <div>
           <SectionLabel>01 / About</SectionLabel>

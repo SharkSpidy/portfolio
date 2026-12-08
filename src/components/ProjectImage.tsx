@@ -35,6 +35,9 @@ export default function ProjectImage({ url, title, className, eager }: ProjectIm
 
   const [imageState, setImageState] = useState({ url, sourceIndex: 0 });
   const sourceIndex = imageState.url === url ? imageState.sourceIndex : 0;
+  // Fade each image in once it has actually loaded, instead of popping in
+  const [loadedKey, setLoadedKey] = useState("");
+  const key = `${url}#${sourceIndex}`;
 
   if (sourceIndex >= sources.length) {
     const domain = getDisplayDomain(url);
@@ -55,13 +58,14 @@ export default function ProjectImage({ url, title, className, eager }: ProjectIm
       loading={eager ? "eager" : "lazy"}
       decoding="async"
       draggable={false}
+      onLoad={() => setLoadedKey(key)}
       onError={() =>
         setImageState((current) => ({
           url,
           sourceIndex: current.url === url ? current.sourceIndex + 1 : 1,
         }))
       }
-      className={className}
+      className={`${className ?? ""} transition-opacity duration-700 ${loadedKey === key ? "opacity-100" : "opacity-0"}`}
     />
   );
 }

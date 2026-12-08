@@ -9,7 +9,7 @@ export default function ExperienceSection() {
   const { scrollYProgress } = useScroll({ target: listRef, offset: ["start 75%", "end 60%"] });
   const drawn = useSpring(scrollYProgress, { stiffness: 90, damping: 24, mass: 0.4 });
   return (
-    <section id="experience" className="border-t border-line px-6 py-24 sm:px-10 lg:px-16">
+    <section id="experience" className="border-t border-line px-6 py-20 sm:px-10 sm:py-24 lg:px-16">
       <div className="mx-auto max-w-4xl">
         <Reveal variant="wipe">
           <SectionLabel>02 / Experience</SectionLabel>

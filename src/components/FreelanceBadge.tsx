@@ -120,7 +120,7 @@ export default function FreelanceBadge({ onLanded }: { onLanded: () => void }) {
       ref={slotRef}
       role="img"
       aria-label="Open for freelance work"
-      className="relative z-30 mx-auto h-52 w-52 shrink-0 lg:mx-0 lg:h-64 lg:w-64"
+      className="relative z-30 order-1 mx-auto h-44 w-44 shrink-0 sm:h-52 sm:w-52 lg:order-2 lg:mx-0 lg:h-64 lg:w-64"
     >
       <motion.div
         style={{ x, y, scale: s, opacity: show }}
@@ -157,7 +157,7 @@ export default function FreelanceBadge({ onLanded }: { onLanded: () => void }) {
         </motion.div>
 
         <motion.div style={{ scale: disc }}>
-          <div className="flex h-28 w-28 animate-floaty items-center justify-center rounded-full border border-line bg-surface font-display text-4xl font-semibold text-fg lg:h-32 lg:w-32 lg:text-5xl">
+          <div className="flex h-24 w-24 animate-floaty items-center justify-center rounded-full border border-line bg-surface font-display text-3xl font-semibold text-fg sm:h-28 sm:w-28 sm:text-4xl lg:h-32 lg:w-32 lg:text-5xl">
             JS<span className="text-hot">.</span>
           </div>
         </motion.div>
