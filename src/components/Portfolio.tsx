@@ -98,7 +98,7 @@ export default function Portfolio() {
     >
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-col gap-10 md:flex-row md:items-end md:justify-between">
-          <Reveal>
+          <Reveal variant="wipe">
             <div className="flex items-end gap-6">
               <SectionLabel>03 / Work</SectionLabel>
               <span className="font-mono text-xs text-muted">

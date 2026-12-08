@@ -4,20 +4,23 @@ import { SITE } from "../config/siteConfig";
 import { RESUME_HREF } from "../config/resumeConfig";
 import Reveal from "./Reveal";
 import SectionLabel from "./SectionLabel";
+import WordReveal from "./WordReveal";
 
 export default function Footer() {
   return (
     <footer id="contact" className="relative overflow-hidden border-t border-line px-6 py-24 sm:px-10 lg:px-16">
       <div aria-hidden className="absolute -bottom-40 right-0 h-80 w-[36rem] rounded-full bg-accent/10 blur-3xl animate-drift" />
       <div className="relative mx-auto max-w-4xl">
-        <Reveal>
+        <div>
           <SectionLabel as="p">04 / Contact</SectionLabel>
           <h2 className="mt-6 font-display text-4xl font-semibold leading-tight text-fg sm:text-6xl">
-            Got a project in mind?
+            <WordReveal delay={0.15}>Got a project in mind?</WordReveal>
             <br />
-            <span className="text-accent">Let's build it.</span>
+            <WordReveal className="text-accent" delay={0.5}>Let's build it.</WordReveal>
           </h2>
+        </div>
 
+        <Reveal variant="scale" delay={0.2}>
           <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
             <a href={`mailto:${SITE.email}`} className="link-underline font-mono text-lg text-fg sm:text-2xl">
               {SITE.email}
@@ -29,11 +32,11 @@ export default function Footer() {
           </div>
         </Reveal>
 
-        <Reveal delay={0.1}>
+        <div>
           <div className="mt-16 grid grid-cols-1 gap-8 border-t border-line pt-10 sm:grid-cols-3">
-            <ContactItem icon={<Mail size={16} />} label="Email" value={SITE.email} href={`mailto:${SITE.email}`} />
-            <ContactItem icon={<Phone size={16} />} label="Phone" value={SITE.phone} href={`tel:${SITE.phone.replace(/\s/g, "")}`} />
-            <div className="flex flex-col gap-4">
+            <ContactItem index={0} icon={<Mail size={16} />} label="Email" value={SITE.email} href={`mailto:${SITE.email}`} />
+            <ContactItem index={1} icon={<Phone size={16} />} label="Phone" value={SITE.phone} href={`tel:${SITE.phone.replace(/\s/g, "")}`} />
+            <Reveal variant="swing" delay={0.24} className="flex flex-col gap-4">
               <span className="font-mono text-[11px] uppercase tracking-widest2 text-muted">Elsewhere</span>
               <a
                 href={SITE.github.url}
@@ -53,9 +56,9 @@ export default function Footer() {
                 <Linkedin size={18} aria-hidden />
                 <span className="font-mono text-sm">{SITE.linkedin.handle}</span>
               </a>
-            </div>
+            </Reveal>
           </div>
-        </Reveal>
+        </div>
 
         <p className="mt-16 font-mono text-[11px] text-muted">
           © {new Date().getFullYear()} {SITE.name}. Built with ❤️
@@ -65,8 +68,9 @@ export default function Footer() {
   );
 }
 
-function ContactItem({ icon, label, value, href }: { icon: ReactNode; label: string; value: string; href: string }) {
+function ContactItem({ index, icon, label, value, href }: { index: number; icon: ReactNode; label: string; value: string; href: string }) {
   return (
+    <Reveal variant="swing" delay={index * 0.12}>
     <a href={href} className="group flex flex-col gap-2 transition-transform duration-500 hover:translate-x-1">
       <span className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest2 text-muted">
         {icon}
@@ -74,5 +78,6 @@ function ContactItem({ icon, label, value, href }: { icon: ReactNode; label: str
       </span>
       <span className="break-words font-display text-lg text-fg transition-colors group-hover:text-accent">{value}</span>
     </a>
+    </Reveal>
   );
 }

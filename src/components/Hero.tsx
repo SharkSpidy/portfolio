@@ -5,6 +5,7 @@ import { SITE } from "../config/siteConfig";
 import { RESUME_HREF } from "../config/resumeConfig";
 import { introBase } from "../utils/intro";
 import FreelanceBadge from "./FreelanceBadge";
+import CountUp from "./CountUp";
 
 const STACK = ["React", "Next.js", "TypeScript", "Node.js", "Tailwind CSS", "Supabase"];
 
@@ -30,6 +31,10 @@ export default function Hero({ onIntroDone }: { onIntroDone: () => void }) {
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end start"] });
   const glowY = useTransform(scrollYProgress, [0, 1], [0, 140]);
   const gridY = useTransform(scrollYProgress, [0, 1], [0, 60]);
+  // As you scroll away, the hero recedes: it drifts up, shrinks and fades
+  const heroY = useTransform(scrollYProgress, [0, 1], [0, -70]);
+  const heroScale = useTransform(scrollYProgress, [0, 1], [1, 0.95]);
+  const heroOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0.15]);
 
   return (
     <section
@@ -57,7 +62,7 @@ export default function Hero({ onIntroDone }: { onIntroDone: () => void }) {
         </motion.div>
       </div>
 
-      <div className="relative mx-auto w-full max-w-6xl">
+      <motion.div className="relative mx-auto w-full max-w-6xl" style={{ y: heroY, scale: heroScale, opacity: heroOpacity }}>
         <div className="flex flex-col gap-12 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-2xl">
             <motion.p {...rise(0)} className="font-mono text-sm text-muted">
@@ -120,7 +125,9 @@ export default function Hero({ onIntroDone }: { onIntroDone: () => void }) {
         >
           {STATS.map((s) => (
             <div key={s.label} className="bg-surface px-6 py-5 transition-colors duration-500 hover:bg-bg">
-              <p className="font-display text-3xl font-semibold text-fg">{s.value}</p>
+              <p className="font-display text-3xl font-semibold tabular-nums text-fg">
+                <CountUp value={s.value} delay={base + 0.7} />
+              </p>
               <p className="mt-1 text-sm text-muted">{s.label}</p>
             </div>
           ))}
@@ -134,7 +141,7 @@ export default function Hero({ onIntroDone }: { onIntroDone: () => void }) {
             </span>
           ))}
         </motion.div>
-      </div>
+      </motion.div>
 
       <motion.a
         href="#about"
