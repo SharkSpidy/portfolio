@@ -38,6 +38,10 @@ export default {
       keyframes: {
         spinSlow: { to: { transform: "rotate(360deg)" } },
         blink: { "50%": { opacity: "0" } },
+        drift: {
+          "0%": { transform: "translate3d(0,0,0) scale(1)" },
+          "100%": { transform: "translate3d(36px,-22px,0) scale(1.08)" },
+        },
         floaty: {
           "0%,100%": { transform: "translateY(0)" },
           "50%": { transform: "translateY(-6px)" },
@@ -47,6 +51,7 @@ export default {
         "spin-slow": "spinSlow 28s linear infinite",
         blink: "blink 1.1s steps(1) infinite",
         floaty: "floaty 5s ease-in-out infinite",
+        drift: "drift 14s ease-in-out infinite alternate",
       },
     },
   },

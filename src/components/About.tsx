@@ -1,13 +1,24 @@
+import { motion, type Variants } from "framer-motion";
 import { GraduationCap } from "lucide-react";
 import { EDUCATION, SKILLS, SUMMARY } from "../config/resumeConfig";
 import Reveal from "./Reveal";
+import SectionLabel from "./SectionLabel";
+
+const chipGroup: Variants = {
+  hide: {},
+  show: { transition: { staggerChildren: 0.045, delayChildren: 0.2 } },
+};
+const chipItem: Variants = {
+  hide: { opacity: 0, y: 10, scale: 0.88 },
+  show: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } },
+};
 
 export default function About() {
   return (
     <section id="about" className="border-t border-line px-6 py-24 sm:px-10 lg:px-16">
       <div className="mx-auto max-w-6xl">
         <Reveal>
-          <h2 className="section-label">01 / About</h2>
+          <SectionLabel>01 / About</SectionLabel>
           <p className="mt-6 max-w-3xl font-display text-3xl leading-tight text-fg sm:text-4xl">{SUMMARY}</p>
         </Reveal>
 
@@ -20,13 +31,19 @@ export default function About() {
               {SKILLS.map((g, i) => (
                 <Reveal key={g.group} delay={i * 0.06}>
                   <p className="font-display text-lg text-fg">{g.group}</p>
-                  <div className="mt-3 flex flex-wrap gap-2">
+                  <motion.div
+                    className="mt-3 flex flex-wrap gap-2"
+                    variants={chipGroup}
+                    initial="hide"
+                    whileInView="show"
+                    viewport={{ once: true, margin: "-60px" }}
+                  >
                     {g.items.map((item) => (
-                      <span key={item} className="chip">
+                      <motion.span key={item} className="chip" variants={chipItem} whileHover={{ y: -3 }}>
                         {item}
-                      </span>
+                      </motion.span>
                     ))}
-                  </div>
+                  </motion.div>
                 </Reveal>
               ))}
             </div>
@@ -39,8 +56,8 @@ export default function About() {
             <div className="mt-6 space-y-5">
               {EDUCATION.map((e, i) => (
                 <Reveal key={e.school} delay={i * 0.08}>
-                  <div className="rounded-lg border border-line bg-surface p-5 transition-colors hover:border-accent/60">
-                    <GraduationCap size={18} className="text-accent" aria-hidden />
+                  <div className="group rounded-lg border border-line bg-surface p-5 transition-[transform,border-color,box-shadow] duration-500 hover:-translate-y-1 hover:border-accent/60 hover:shadow-[0_18px_34px_-18px_rgb(var(--accent)/0.45)]">
+                    <GraduationCap size={18} className="text-accent transition-transform duration-500 group-hover:-rotate-12 group-hover:scale-110" aria-hidden />
                     <p className="mt-3 font-display text-lg leading-snug text-fg">{e.school}</p>
                     <p className="mt-1 text-sm text-muted">{e.degree}</p>
                     <p className="mt-3 font-mono text-xs text-muted">{e.years}</p>

@@ -5,6 +5,7 @@ import { PROJECT_URLS } from "../config/projectsConfig";
 import ProjectCard, { type DealOrigin, type OpenedCard } from "./ProjectCard";
 import CardModal from "./CardModal";
 import Reveal from "./Reveal";
+import SectionLabel from "./SectionLabel";
 
 const NO_ORIGIN: DealOrigin = { x: 0, y: 0, scale: 0.5, rotate: 0, ready: false };
 const DEAL_STAGGER_MS = 110;
@@ -31,6 +32,8 @@ export default function Portfolio() {
 
   const [origins, setOrigins] = useState<DealOrigin[]>(() => PROJECT_URLS.map(() => NO_ORIGIN));
   const [dealt, setDealt] = useState(false);
+  // The very first stacking is a silent jump onto the deck; later ones (reshuffles) are animated
+  const [instantStack, setInstantStack] = useState(true);
   const [interactive, setInteractive] = useState(false);
   const [active, setActive] = useState<OpenedCard | null>(null);
 
@@ -80,6 +83,7 @@ export default function Portfolio() {
   function reshuffle() {
     if (!interactive || active) return;
     setInteractive(false);
+    setInstantStack(false);
     measure(); // cards are at rest, so this is accurate even after a resize
     later(() => {
       setDealt(false);
@@ -96,7 +100,7 @@ export default function Portfolio() {
         <div className="flex flex-col gap-10 md:flex-row md:items-end md:justify-between">
           <Reveal>
             <div className="flex items-end gap-6">
-              <h2 className="section-label">03 / Work</h2>
+              <SectionLabel>03 / Work</SectionLabel>
               <span className="font-mono text-xs text-muted">
                 {String(total).padStart(2, "0")} cards in the deck
               </span>
@@ -150,6 +154,7 @@ export default function Portfolio() {
               index={index}
               total={total}
               dealt={dealt}
+              instantStack={instantStack}
               interactive={interactive}
               origin={origins[index]}
               hidden={active?.index === index}

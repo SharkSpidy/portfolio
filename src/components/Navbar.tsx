@@ -4,6 +4,7 @@ import { Download } from "lucide-react";
 import { RESUME_HREF } from "../config/resumeConfig";
 import ThemeToggle from "./ThemeToggle";
 import type { Theme } from "../hooks/useTheme";
+import { EASE_OUT, introBase } from "../utils/intro";
 
 const NAV_LINKS = [
   { label: "About", href: "#about" },
@@ -25,7 +26,10 @@ export default function Navbar({ theme, onToggleTheme }: { theme: Theme; onToggl
   }, []);
 
   return (
-    <header
+    <motion.header
+      initial={{ y: -28, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.9, delay: introBase(), ease: EASE_OUT }}
       className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
         scrolled ? "border-b border-line bg-bg/85 backdrop-blur-md" : "bg-transparent"
       }`}
@@ -60,6 +64,6 @@ export default function Navbar({ theme, onToggleTheme }: { theme: Theme; onToggl
         style={{ scaleX: progress }}
         className="h-0.5 origin-left bg-accent"
       />
-    </header>
+    </motion.header>
   );
 }

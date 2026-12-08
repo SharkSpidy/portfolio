@@ -1,13 +1,14 @@
 import { motion } from "framer-motion";
 import { EXPERIENCE } from "../config/resumeConfig";
 import Reveal from "./Reveal";
+import SectionLabel from "./SectionLabel";
 
 export default function ExperienceSection() {
   return (
     <section id="experience" className="border-t border-line px-6 py-24 sm:px-10 lg:px-16">
       <div className="mx-auto max-w-4xl">
         <Reveal>
-          <h2 className="section-label">02 / Experience</h2>
+          <SectionLabel>02 / Experience</SectionLabel>
           <p className="mt-6 max-w-2xl font-display text-3xl leading-tight text-fg sm:text-4xl">
             Internships, a startup, and two campus communities.
           </p>
@@ -33,15 +34,19 @@ export default function ExperienceSection() {
                 <p className="mt-1 font-mono text-xs text-muted/80">{job.place}</p>
               </Reveal>
 
-              <span
+              <motion.span
                 aria-hidden
+                initial={{ scale: 0 }}
+                whileInView={{ scale: 1 }}
+                viewport={{ once: true, margin: "-80px" }}
+                transition={{ type: "spring", stiffness: 260, damping: 14, delay: 0.15 }}
                 className={`absolute -left-[5px] top-1.5 h-[11px] w-[11px] rounded-full border-2 border-bg sm:left-[calc(12rem-5px)] ${
                   job.current ? "bg-hot" : "bg-accent"
                 }`}
               />
 
               <Reveal delay={0.1} className="mt-2 sm:mt-0 sm:pl-10">
-                <div className="group rounded-lg border border-transparent p-0 transition-colors sm:-m-4 sm:p-4 sm:hover:border-line sm:hover:bg-surface">
+                <div className="group rounded-lg border border-transparent p-0 transition-[transform,background-color,border-color] duration-500 sm:-m-4 sm:p-4 sm:hover:translate-x-1 sm:hover:border-line sm:hover:bg-surface">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <h3 className="font-display text-xl font-semibold text-fg sm:text-2xl">{job.role}</h3>
                     {job.current && (
@@ -51,14 +56,27 @@ export default function ExperienceSection() {
                     )}
                   </div>
                   <p className="mt-1 text-accent">{job.org}</p>
-                  <ul className="mt-4 space-y-2.5 text-muted">
+                  <motion.ul
+                    className="mt-4 space-y-2.5 text-muted"
+                    initial="hide"
+                    whileInView="show"
+                    viewport={{ once: true, margin: "-60px" }}
+                    variants={{ hide: {}, show: { transition: { staggerChildren: 0.1, delayChildren: 0.35 } } }}
+                  >
                     {job.points.map((p) => (
-                      <li key={p} className="flex gap-3 leading-relaxed">
+                      <motion.li
+                        key={p}
+                        className="flex gap-3 leading-relaxed"
+                        variants={{
+                          hide: { opacity: 0, x: -14 },
+                          show: { opacity: 1, x: 0, transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] } },
+                        }}
+                      >
                         <span aria-hidden className="mt-2.5 h-px w-3 shrink-0 bg-accent" />
                         {p}
-                      </li>
+                      </motion.li>
                     ))}
-                  </ul>
+                  </motion.ul>
                 </div>
               </Reveal>
               <span className="sr-only">Entry {i + 1} of {EXPERIENCE.length}</span>

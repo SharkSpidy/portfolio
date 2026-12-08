@@ -3,14 +3,15 @@ import { Download, Github, Linkedin, Mail, Phone } from "lucide-react";
 import { SITE } from "../config/siteConfig";
 import { RESUME_HREF } from "../config/resumeConfig";
 import Reveal from "./Reveal";
+import SectionLabel from "./SectionLabel";
 
 export default function Footer() {
   return (
     <footer id="contact" className="relative overflow-hidden border-t border-line px-6 py-24 sm:px-10 lg:px-16">
-      <div aria-hidden className="absolute -bottom-40 right-0 h-80 w-[36rem] rounded-full bg-accent/10 blur-3xl" />
+      <div aria-hidden className="absolute -bottom-40 right-0 h-80 w-[36rem] rounded-full bg-accent/10 blur-3xl animate-drift" />
       <div className="relative mx-auto max-w-4xl">
         <Reveal>
-          <p className="section-label">04 / Contact</p>
+          <SectionLabel as="p">04 / Contact</SectionLabel>
           <h2 className="mt-6 font-display text-4xl font-semibold leading-tight text-fg sm:text-6xl">
             Got a project in mind?
             <br />
@@ -38,7 +39,7 @@ export default function Footer() {
                 href={SITE.github.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2 text-muted transition-colors hover:text-accent"
+                className="flex items-center gap-2 text-muted transition-[color,transform] duration-500 hover:translate-x-1 hover:text-accent"
               >
                 <Github size={18} aria-hidden />
                 <span className="font-mono text-sm">{SITE.github.handle}</span>
@@ -47,7 +48,7 @@ export default function Footer() {
                 href={SITE.linkedin.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2 text-muted transition-colors hover:text-accent"
+                className="flex items-center gap-2 text-muted transition-[color,transform] duration-500 hover:translate-x-1 hover:text-accent"
               >
                 <Linkedin size={18} aria-hidden />
                 <span className="font-mono text-sm">{SITE.linkedin.handle}</span>
@@ -66,7 +67,7 @@ export default function Footer() {
 
 function ContactItem({ icon, label, value, href }: { icon: ReactNode; label: string; value: string; href: string }) {
   return (
-    <a href={href} className="group flex flex-col gap-2">
+    <a href={href} className="group flex flex-col gap-2 transition-transform duration-500 hover:translate-x-1">
       <span className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest2 text-muted">
         {icon}
         {label}
