@@ -8,15 +8,20 @@ export const prefersReducedMotion = () =>
 
 /** Seconds, counted from the moment the loader starts to lift. */
 export const INTRO = {
-  lead: 0.55, // loader is still fading out
-  draw: 1.3, // the circle draws itself in the middle of the screen
-  hold: 0.35, // a beat to admire it
+  lead: 1.2, // the loader dissolves while the finished badge waits underneath it
+  hold: 0.3, // a beat to admire it
   move: 1.25, // then it glides to its place in the hero
-  startScale: 1.35, // it is drawn a little larger than its final size
+  startScale: 1.35, // it opens a little larger than its final size
 } as const;
 
 /** When the rest of the page should start easing in. */
-export const CONTENT_AT = INTRO.lead + INTRO.draw + INTRO.hold + 0.2;
+export const CONTENT_AT = INTRO.lead + INTRO.hold + 0.2;
 
 /** Delay to add to page animations: nothing for people who prefer reduced motion. */
 export const introBase = () => (prefersReducedMotion() ? 0 : CONTENT_AT);
+
+/** The badge's resting size in CSS px (matches h-52 / lg:h-64 in the hero). */
+export const badgeBase = () => (window.innerWidth >= 1024 ? 256 : 208);
+
+/** The badge's size while it opens in the middle of the screen. */
+export const badgeSize = () => badgeBase() * INTRO.startScale;

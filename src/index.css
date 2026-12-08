@@ -30,6 +30,8 @@
 
 @layer base {
   html {
+    /* Reserve the scrollbar's space, so locking scroll (loader, project modal) never shifts the page */
+    scrollbar-gutter: stable;
     scroll-behavior: smooth;
     scroll-padding-top: 5rem;
   }

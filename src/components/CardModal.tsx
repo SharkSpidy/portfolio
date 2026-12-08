@@ -104,7 +104,9 @@ export default function CardModal({ card, onClosed }: { card: OpenedCard; onClos
     const { overflow, paddingRight } = document.body.style;
     const gap = window.innerWidth - document.documentElement.clientWidth;
     document.body.style.overflow = "hidden";
-    if (gap > 0) document.body.style.paddingRight = `${gap}px`;
+    // With a stable scrollbar gutter the page cannot shift, so only compensate where it is unsupported
+    const stable = typeof CSS !== "undefined" && CSS.supports?.("scrollbar-gutter", "stable");
+    if (gap > 0 && !stable) document.body.style.paddingRight = `${gap}px`;
     return () => {
       document.body.style.overflow = overflow;
       document.body.style.paddingRight = paddingRight;
