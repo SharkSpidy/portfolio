@@ -16,6 +16,10 @@ export const SKILLS = [
     items: ["Node.js", "RESTful APIs", "Supabase"],
   },
   {
+    group: "AI and computer vision",
+    items: ["OpenCV", "Unity", "MediaPipe", "Machine Learning (ML)"],
+  },
+  {
     group: "Tools and deployment",
     items: ["Git", "GitHub", "Vercel", "CI/CD pipelines"],
   },
