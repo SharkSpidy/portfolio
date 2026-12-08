@@ -42,13 +42,15 @@ export default function Reveal({ children, delay = 0, className, variant = "rise
     variant === "swing"
       ? { type: "spring", stiffness: 70, damping: 9, delay }
       : { duration: variant === "wipe" ? 1.1 : 1, delay, ease: [0.22, 1, 0.36, 1] };
+  const variants = { hidden: FROM[variant], visible: TO[variant] };
 
   return (
     <motion.div
       className={className}
       style={ORIGIN[variant] ? { transformOrigin: ORIGIN[variant] } : undefined}
-      initial={FROM[variant]}
-      whileInView={TO[variant]}
+      variants={variants}
+      initial="hidden"
+      whileInView="visible"
       viewport={{ once: true, margin: "-80px" }}
       transition={transition}
     >
