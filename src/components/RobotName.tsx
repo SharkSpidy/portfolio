@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { animate, motion, motionValue, useMotionValue, useTransform } from "framer-motion";
+import { animate, motion, motionValue, useTransform, type MotionValue } from "framer-motion";
 import { prefersReducedMotion } from "../utils/intro";
 
 /** One line of the name, plus how it is styled. */
@@ -8,24 +8,64 @@ export interface NameLine {
   className?: string;
 }
 
-const MOVE = [0.45, 0, 0.15, 1] as const; // hard accelerate, hard brake: servo-like
 const WRIST = 28; // distance from the wrist joint down to the gripping point
-const REACH_BELOW = 0.2; // where on a letter's box the claw grips it (fraction of height)
+const REACH_BELOW = 0.2; // where on a letter's box the claw grips it (fraction of its height)
+const DROP = [0.55, 0, 0.2, 1] as const; // hard start, firm brake: servo-like but not jerky
+const SWING = [0.5, 0, 0.2, 1] as const;
 
-interface Spot {
-  /** Where the wrist sits when the letter is in place. */
-  x: number;
-  y: number;
+interface ArmState {
+  handX: MotionValue<number>;
+  handY: MotionValue<number>;
+  grip: MotionValue<number>; // 1 = open, 0 = closed
+  shoulder: { x: number; y: number };
+  upper: number;
+  fore: number;
+  bend: 1 | -1; // which way the elbow folds
+}
+
+function makeArm(): ArmState {
+  return {
+    handX: motionValue(0),
+    handY: motionValue(-400),
+    grip: motionValue(1),
+    shoulder: { x: 0, y: 0 },
+    upper: 300,
+    fore: 300,
+    bend: 1,
+  };
+}
+
+/** Inverse kinematics for a two-link arm: where the elbow must be for the hand to reach (x, y). */
+function elbow(arm: ArmState, x: number, y: number) {
+  const { upper, fore, shoulder } = arm;
+  const dx = x - shoulder.x;
+  const dy = y - shoulder.y;
+  const len = Math.hypot(dx, dy) || 0.01;
+  const d = Math.min(len, upper + fore - 0.01);
+  const a = (upper * upper - fore * fore + d * d) / (2 * d);
+  const h = Math.sqrt(Math.max(upper * upper - a * a, 0));
+  const ux = dx / len;
+  const uy = dy / len;
+  return { ex: shoulder.x + ux * a + arm.bend * uy * h, ey: shoulder.y + uy * a - arm.bend * ux * h };
+}
+
+/** Fisher-Yates shuffle. */
+function shuffled<T>(items: T[]): T[] {
+  const a = [...items];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
 }
 
 /**
- * RobotName: the name is assembled letter by letter by a robot arm that
- * reaches in from off-screen. Per letter the arm lifts out of view, grabs the
- * next letter, lowers it straight into its slot with a stop-and-settle, lets
- * go, and goes back for another. The arm is a real two-link arm solved with
- * inverse kinematics, so its elbow folds the way an arm should.
+ * RobotName: the name is assembled by several robot arms working at once,
+ * each grabbing a random letter, lowering it into its slot and going back for
+ * the next, until the name is complete. Each arm is a real two-link arm solved
+ * with inverse kinematics, reaching in from above the screen.
  *
- * Letters are ordinary text in the layout (hidden until placed), so nothing
+ * Letters are ordinary text in the layout (hidden until delivered), so nothing
  * shifts, and screen readers get the full name from the aria-label.
  */
 export default function RobotName({
@@ -34,21 +74,15 @@ export default function RobotName({
   className,
 }: {
   lines: NameLine[];
-  /** Seconds from mount until the arm starts working. */
+  /** Seconds from mount until the arms start working. */
   start: number;
   className?: string;
 }) {
   const reduced = useRef(prefersReducedMotion()).current;
   const rootRef = useRef<HTMLHeadingElement>(null);
   const letterEls = useRef<(HTMLSpanElement | null)[]>([]);
-  const [armOn, setArmOn] = useState(false); // the arm is only drawn while it is working
+  const [armsOn, setArmsOn] = useState(false); // arms are only drawn while they work
 
-  // Everything the arm drives lives in motion values, so there are no re-renders while it works
-  const handX = useMotionValue(0);
-  const handY = useMotionValue(-400);
-  const grip = useMotionValue(1); // 1 = open, 0 = closed
-  const shoulder = useRef({ x: 0, y: 0 }).current;
-  const links = useRef({ upper: 300, fore: 300 }).current;
   const letters = lines.flatMap((l) => [...l.text]);
 
   // One set of motion values per letter: its offset from its slot, and its opacity
@@ -57,45 +91,13 @@ export default function RobotName({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     []
   );
-
-  /* Inverse kinematics: the elbow bends up and to the right, away from the work */
-  const solve = (x: number, y: number) => {
-    const { upper, fore } = links;
-    const dx = x - shoulder.x;
-    const dy = y - shoulder.y;
-    const d = Math.min(Math.hypot(dx, dy) || 0.01, upper + fore - 0.01);
-    const a = (upper * upper - fore * fore + d * d) / (2 * d);
-    const h = Math.sqrt(Math.max(upper * upper - a * a, 0));
-    const len = Math.hypot(dx, dy) || 0.01;
-    const ux = dx / len;
-    const uy = dy / len;
-    return { ex: shoulder.x + ux * a + uy * h, ey: shoulder.y + uy * a - ux * h };
-  };
-
-  const upperPath = useTransform([handX, handY], ([x, y]: number[]) => {
-    const { ex, ey } = solve(x, y);
-    return `M${shoulder.x},${shoulder.y} L${ex},${ey}`;
-  });
-  const forePath = useTransform([handX, handY], ([x, y]: number[]) => {
-    const { ex, ey } = solve(x, y);
-    return `M${ex},${ey} L${x},${y}`;
-  });
-  const elbowX = useTransform([handX, handY], ([x, y]: number[]) => solve(x, y).ex);
-  const elbowY = useTransform([handX, handY], ([x, y]: number[]) => solve(x, y).ey);
-  const clawL = useTransform(grip, (g) => `M${-3 - g * 9},${WRIST - 2} L${-3 - g * 9},${WRIST + 8} L0,${WRIST + 8}`);
-  const clawR = useTransform(grip, (g) => `M${3 + g * 9},${WRIST - 2} L${3 + g * 9},${WRIST + 8} L0,${WRIST + 8}`);
+  const arms = useMemo(() => Array.from({ length: 4 }, makeArm), []);
 
   useEffect(() => {
     if (reduced) return;
     let cancelled = false;
-    vals.forEach((v) => v.o.set(0)); // hidden until the arm delivers each letter
+    vals.forEach((v) => v.o.set(0)); // hidden until an arm delivers each letter
     const timer = window.setTimeout(() => void run(), start * 1000);
-
-    const move = (to: { x?: number; y?: number }, dur: number) =>
-      Promise.all([
-        to.x !== undefined ? animate(handX, to.x, { duration: dur, ease: MOVE }) : Promise.resolve(),
-        to.y !== undefined ? animate(handY, to.y, { duration: dur, ease: MOVE }) : Promise.resolve(),
-      ]);
 
     async function run() {
       const root = rootRef.current;
@@ -103,53 +105,65 @@ export default function RobotName({
       try {
         await document.fonts?.ready;
         const box = root.getBoundingClientRect();
+        const vw = document.documentElement.clientWidth;
+        const crew = arms.slice(0, vw < 640 ? 3 : 4);
 
-        // Where each letter's wrist sits when the letter is in place (relative to the heading)
-        const spots: Spot[] = letters.map((_, i) => {
+        // Where an arm's wrist sits when its letter is in place (relative to the heading)
+        const spots = letters.map((_, i) => {
           const r = letterEls.current[i]!.getBoundingClientRect();
           return { x: r.left + r.width / 2 - box.left, y: r.top + r.height * REACH_BELOW - box.top - WRIST };
         });
+        const above = -120 - box.top; // a height above the top edge of the screen
 
-        // The arm hangs from above the top-left corner of the screen, out of sight
-        shoulder.x = -40 - box.left;
-        shoulder.y = -70 - box.top;
-        const above = -110 - box.top; // a point above the top edge of the screen
-        // Long enough to reach every slot, and every pick-up point above the screen
-        const far = Math.max(
-          ...spots.flatMap((s) => [Math.hypot(s.x - shoulder.x, s.y - shoulder.y), Math.hypot(s.x - shoulder.x, above - shoulder.y)])
-        );
-        links.upper = links.fore = far * 0.74;
+        // The arms hang from above the screen, spread across the width of the name
+        const minX = Math.min(...spots.map((s) => s.x)) - 70;
+        const maxX = Math.max(...spots.map((s) => s.x)) + 70;
+        crew.forEach((arm, k) => {
+          const frac = crew.length === 1 ? 0.5 : k / (crew.length - 1);
+          arm.shoulder.x = minX + frac * (maxX - minX);
+          arm.shoulder.y = -260 - box.top;
+          arm.bend = frac < 0.5 ? -1 : 1; // the outer arms fold outwards, away from the name
+          const reach = Math.max(...spots.map((s) => Math.hypot(s.x - arm.shoulder.x, s.y - arm.shoulder.y)));
+          arm.upper = arm.fore = reach * 0.6; // long enough for every slot, with a gentle bend
+          arm.handX.set(arm.shoulder.x);
+          arm.handY.set(above);
+          arm.grip.set(1);
+        });
+        setArmsOn(true);
 
-        handX.set(spots[0].x);
-        handY.set(above);
-        setArmOn(true);
-        await new Promise((r) => setTimeout(r, 120));
+        // All the arms pull letters from one shared, shuffled queue
+        const queue = shuffled(letters.map((_, i) => i));
 
-        for (let i = 0; i < letters.length && !cancelled; i++) {
-          const v = vals[i];
-          const spot = spots[i];
-          const t = 1 - (i / letters.length) * 0.35; // the arm gets quicker as it warms up
+        const work = async (arm: ArmState, k: number) => {
+          await new Promise((r) => setTimeout(r, k * 70)); // staggered, so they don't move in lockstep
+          while (queue.length && !cancelled) {
+            const i = queue.shift()!;
+            const v = vals[i];
+            const spot = spots[i];
 
-          // Lift out of sight and swing across to the next letter's column
-          await move({ x: spot.x, y: above }, 0.2 * t);
-          // Grab: the claw closes and the letter is in its grip
-          v.x.set(0);
-          v.y.set(above - spot.y);
-          v.o.set(1);
-          await animate(grip, 0, { duration: 0.06 });
-          const follow = handY.on("change", (y) => v.y.set(y - spot.y));
-          // Lower it straight into place: a fast drop, then a slow final approach
-          await move({ y: spot.y - 22 }, 0.2 * t);
-          await move({ y: spot.y - 5 }, 0.1 * t);
-          follow();
-          // Let go: the claw opens, the letter drops the last few pixels and settles
-          animate(grip, 1, { duration: 0.07 });
-          v.y.set(-5);
-          await animate(v.y, [-5, 0, -1.5, 0], { duration: 0.2, ease: "easeOut" });
-        }
+            // Lift out of sight and swing across to the letter's column (one smooth move)
+            await Promise.all([
+              animate(arm.handX, spot.x, { duration: 0.17, ease: SWING }),
+              animate(arm.handY, above, { duration: 0.17, ease: SWING }),
+            ]);
+            // Grab it
+            v.x.set(0);
+            v.y.set(above - spot.y);
+            v.o.set(1);
+            await animate(arm.grip, 0, { duration: 0.04 });
+            // Carry it down into place: one firm drop that brakes just above the slot
+            const follow = arm.handY.on("change", (y) => v.y.set(y - spot.y));
+            await animate(arm.handY, spot.y - 4, { duration: 0.22, ease: DROP });
+            follow();
+            // Let go. The arm is already free to leave; the letter settles on its own
+            animate(arm.grip, 1, { duration: 0.05 });
+            animate(v.y, [-4, 0, -1.2, 0], { duration: 0.16, ease: "easeOut" });
+          }
+          // Nothing left to fetch: withdraw out of sight
+          await animate(arm.handY, above - 260, { duration: 0.3, ease: SWING });
+        };
 
-        // Job done: withdraw out of sight
-        await move({ y: above - 80 }, 0.35);
+        await Promise.all(crew.map((arm, k) => work(arm, k)));
       } finally {
         if (!cancelled) {
           vals.forEach((v) => {
@@ -157,7 +171,7 @@ export default function RobotName({
             v.y.set(0);
             v.o.set(1);
           });
-          setArmOn(false);
+          setArmsOn(false);
         }
       }
     }
@@ -193,24 +207,48 @@ export default function RobotName({
         </span>
       ))}
 
-      {/* The arm. Zero-sized with visible overflow, so its coordinates are the heading's own */}
-      {armOn && (
+      {/* The arms. Zero-sized with visible overflow, so their coordinates are the heading's own */}
+      {armsOn && (
         <svg aria-hidden className="pointer-events-none absolute left-0 top-0 z-40 overflow-visible" width="1" height="1">
-          {/* upper arm and forearm: a dark outline, then the lighter metal on top */}
-          <motion.path d={upperPath} fill="none" strokeLinecap="round" strokeWidth={17} style={{ stroke: "rgb(var(--bg))" }} />
-          <motion.path d={upperPath} fill="none" strokeLinecap="round" strokeWidth={12} style={{ stroke: "rgb(var(--line))" }} />
-          <motion.path d={forePath} fill="none" strokeLinecap="round" strokeWidth={13} style={{ stroke: "rgb(var(--bg))" }} />
-          <motion.path d={forePath} fill="none" strokeLinecap="round" strokeWidth={8} style={{ stroke: "rgb(var(--line))" }} />
-          <motion.circle cx={elbowX} cy={elbowY} r={9} style={{ fill: "rgb(var(--surface))", stroke: "rgb(var(--accent))", strokeWidth: 2 }} />
-          {/* wrist, claw and the little status light */}
-          <motion.g style={{ x: handX, y: handY }}>
-            <rect x={-7} y={-3} width={14} height={WRIST - 2} rx={3} style={{ fill: "rgb(var(--surface))", stroke: "rgb(var(--accent))", strokeWidth: 1.5 }} />
-            <circle cx={0} cy={WRIST / 2 - 4} r={2} className="animate-blink" style={{ fill: "rgb(var(--hot))" }} />
-            <motion.path d={clawL} fill="none" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" style={{ stroke: "rgb(var(--accent))" }} />
-            <motion.path d={clawR} fill="none" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" style={{ stroke: "rgb(var(--accent))" }} />
-          </motion.g>
+          {arms.map((arm, k) => (
+            <ArmSvg key={k} arm={arm} />
+          ))}
         </svg>
       )}
     </h1>
+  );
+}
+
+/** One arm: upper arm, forearm, elbow joint, wrist, claw and a status light. */
+function ArmSvg({ arm }: { arm: ArmState }) {
+  const { handX, handY, grip, shoulder } = arm;
+  const upperPath = useTransform([handX, handY], ([x, y]: number[]) => {
+    const { ex, ey } = elbow(arm, x, y);
+    return `M${shoulder.x},${shoulder.y} L${ex},${ey}`;
+  });
+  const forePath = useTransform([handX, handY], ([x, y]: number[]) => {
+    const { ex, ey } = elbow(arm, x, y);
+    return `M${ex},${ey} L${x},${y}`;
+  });
+  const elbowX = useTransform([handX, handY], ([x, y]: number[]) => elbow(arm, x, y).ex);
+  const elbowY = useTransform([handX, handY], ([x, y]: number[]) => elbow(arm, x, y).ey);
+  const clawL = useTransform(grip, (g) => `M${-3 - g * 9},${WRIST - 2} L${-3 - g * 9},${WRIST + 8} L0,${WRIST + 8}`);
+  const clawR = useTransform(grip, (g) => `M${3 + g * 9},${WRIST - 2} L${3 + g * 9},${WRIST + 8} L0,${WRIST + 8}`);
+
+  return (
+    <g>
+      {/* a dark outline, then the lighter metal on top */}
+      <motion.path d={upperPath} fill="none" strokeLinecap="round" strokeWidth={17} style={{ stroke: "rgb(var(--bg))" }} />
+      <motion.path d={upperPath} fill="none" strokeLinecap="round" strokeWidth={12} style={{ stroke: "rgb(var(--line))" }} />
+      <motion.path d={forePath} fill="none" strokeLinecap="round" strokeWidth={13} style={{ stroke: "rgb(var(--bg))" }} />
+      <motion.path d={forePath} fill="none" strokeLinecap="round" strokeWidth={8} style={{ stroke: "rgb(var(--line))" }} />
+      <motion.circle cx={elbowX} cy={elbowY} r={9} style={{ fill: "rgb(var(--surface))", stroke: "rgb(var(--accent))", strokeWidth: 2 }} />
+      <motion.g style={{ x: handX, y: handY }}>
+        <rect x={-7} y={-3} width={14} height={WRIST - 2} rx={3} style={{ fill: "rgb(var(--surface))", stroke: "rgb(var(--accent))", strokeWidth: 1.5 }} />
+        <circle cx={0} cy={WRIST / 2 - 4} r={2} className="animate-blink" style={{ fill: "rgb(var(--hot))" }} />
+        <motion.path d={clawL} fill="none" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" style={{ stroke: "rgb(var(--accent))" }} />
+        <motion.path d={clawR} fill="none" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" style={{ stroke: "rgb(var(--accent))" }} />
+      </motion.g>
+    </g>
   );
 }
