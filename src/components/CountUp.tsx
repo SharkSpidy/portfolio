@@ -3,13 +3,13 @@ import { animate, useInView } from "framer-motion";
 import { prefersReducedMotion } from "../utils/intro";
 
 /** Counts numbers up when scrolled into view. "30-40" counts both ends. Non-numeric text is left alone. */
-export default function CountUp({ value, delay = 0 }: { value: string; delay?: number }) {
+export default function CountUp({ value, delay = 0, when = true }: { value: string; delay?: number; when?: boolean }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true });
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || !inView || prefersReducedMotion()) return;
+    if (!el || !inView || !when || prefersReducedMotion()) return;
     const parts = value.split("-");
     if (parts.some((p) => !/^\d+$/.test(p))) return;
     const targets = parts.map(Number);
@@ -22,7 +22,7 @@ export default function CountUp({ value, delay = 0 }: { value: string; delay?: n
       },
     });
     return () => run.stop();
-  }, [inView, value, delay]);
+  }, [inView, when, value, delay]);
 
   // Starts at zero for numbers so the first frame doesn't flash the final value
   const initial = value.split("-").every((p) => /^\d+$/.test(p)) && !prefersReducedMotion()

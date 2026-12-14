@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowDown, ArrowUpRight, Download } from "lucide-react";
 import { SITE } from "../config/siteConfig";
@@ -6,7 +6,7 @@ import { RESUME_HREF } from "../config/resumeConfig";
 import { introBase } from "../utils/intro";
 import FreelanceBadge from "./FreelanceBadge";
 import CountUp from "./CountUp";
-import RobotName from "./RobotName";
+import NameStage from "./NameStage";
 
 const STACK = ["React", "Next.js", "TypeScript", "Node.js", "Tailwind CSS", "Supabase"];
 
@@ -21,10 +21,18 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 export default function Hero({ onIntroDone }: { onIntroDone: () => void }) {
   // Everything except the badge waits for the badge's opening flight
   const base = introBase();
+  // The badge lands first; then DUM-E builds the name; only then does the rest of the hero arrive
+  const [badgeLanded, setBadgeLanded] = useState(false);
+  const [revealed, setRevealed] = useState(false);
+  useEffect(() => {
+    // Never wait on the badge forever
+    const t = window.setTimeout(() => setBadgeLanded(true), 9000);
+    return () => window.clearTimeout(t);
+  }, []);
   const rise = (delay: number) => ({
     initial: { opacity: 0, y: 28 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 1, delay: base + delay, ease: EASE },
+    animate: revealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 28 },
+    transition: revealed ? { duration: 0.9, delay: delay + 0.05, ease: EASE } : { duration: 0.35 },
   });
 
   // Gentle parallax: the glow and grid drift slower than the page
@@ -65,14 +73,17 @@ export default function Hero({ onIntroDone }: { onIntroDone: () => void }) {
 
       <motion.div className="relative mx-auto w-full max-w-6xl" style={{ y: heroY, scale: heroScale, opacity: heroOpacity }}>
         <div className="flex flex-col gap-8 sm:gap-12 lg:flex-row lg:items-center lg:justify-between">
-          <div className="order-2 max-w-2xl lg:order-1">
+          <div className="max-w-2xl">
             <motion.p {...rise(0)} className="font-mono text-sm text-muted">
               <span className="text-accent">~/</span>kochi-kerala
               <span className="ml-1 inline-block h-4 w-2 translate-y-0.5 bg-accent animate-blink" aria-hidden />
             </motion.p>
 
-            <RobotName
-              start={base}
+            <NameStage
+              go={badgeLanded}
+              onReveal={() => setRevealed(true)}
+              onReplay={() => setRevealed(false)}
+              onSettled={onIntroDone}
               className="mt-5 font-display text-[3.4rem] font-semibold leading-[0.95] tracking-tight text-fg min-[400px]:text-6xl sm:text-7xl lg:text-8xl"
               lines={[{ text: "Joseph" }, { text: "Shibu", className: "text-accent" }]}
             />
@@ -98,25 +109,25 @@ export default function Hero({ onIntroDone }: { onIntroDone: () => void }) {
             </motion.div>
           </div>
 
-          {/* Opens the page: drawn in the middle of the screen, then glides into place */}
-          <FreelanceBadge onLanded={onIntroDone} />
+          {/* Opens the page: drawn in the middle of the screen, then glides to the top-right corner */}
+          <FreelanceBadge onLanded={() => setBadgeLanded(true)} />
         </div>
 
         <motion.div
           {...rise(0.5)}
-          className="mt-12 grid grid-cols-3 gap-px overflow-hidden rounded-lg border border-line bg-line sm:mt-16"
+          className="mt-12 grid grid-cols-3 gap-px overflow-hidden rounded-lg border border-line bg-line sm:mt-16 lg:max-w-2xl"
         >
           {STATS.map((s) => (
             <div key={s.label} className="bg-surface px-3 py-4 transition-colors duration-500 hover:bg-bg sm:px-6 sm:py-5">
               <p className="font-display text-2xl font-semibold tabular-nums text-fg sm:text-3xl">
-                <CountUp value={s.value} delay={base + 0.7} />
+                <CountUp value={s.value} delay={0.5} when={revealed} />
               </p>
               <p className="mt-1 text-xs leading-snug text-muted sm:text-sm">{s.label}</p>
             </div>
           ))}
         </motion.div>
 
-        <motion.div {...rise(0.6)} className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 sm:gap-x-5">
+        <motion.div {...rise(0.6)} className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 sm:gap-x-5 lg:max-w-2xl">
           {STACK.map((tech, i) => (
             <span key={tech} className="flex items-center gap-4 font-mono text-xs text-muted sm:gap-5">
               {tech}
@@ -130,8 +141,8 @@ export default function Hero({ onIntroDone }: { onIntroDone: () => void }) {
         href="#about"
         aria-label="Scroll to about"
         initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 1, delay: base + 1.2 }}
+        animate={{ opacity: revealed ? 1 : 0 }}
+        transition={{ duration: 1, delay: revealed ? 1.2 : 0 }}
         className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-muted transition-colors hover:text-accent sm:flex"
       >
         <ArrowDown size={16} className="animate-bounce" />
