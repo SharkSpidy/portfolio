@@ -40,7 +40,7 @@ export interface Stage {
 }
 
 /** Where the arm waits when the show is over. */
-export function idlePose(rig: Rig, L: Layout) {
+export function idlePose(L: Layout) {
   const mobile = L.W < 640;
   const bx = mobile ? L.W * 0.74 : Math.min(L.W - 190 * L.s - 40, L.W * 0.84);
   const sh = L.floorY - ARM.SH * L.s;
@@ -162,7 +162,6 @@ export async function playIntro(st: Stage, run: Run) {
   // proud pull-back: roll away a little, claw slightly open, admiring the work
   const nameRight = Math.max(...items.map((it) => it.cx + it.w / 2));
   const nameTop = Math.min(...items.map((it) => it.cy - it.h / 2));
-  const nameMidY = (nameTop + Math.max(...items.map((it) => it.cy + it.h / 2))) / 2;
   const pull = { x: nameRight + 60 * s + 90, y: nameTop - 26 };
   await together(goTip(pull.x, pull.y, 10, 460, ease.out), openTo(0.4, 460, ease.out));
   await pause(520);
@@ -270,7 +269,7 @@ export async function playIntro(st: Stage, run: Run) {
   /* ------------------------------ Act 4 ------------------------------ */
   // relief: pull back, nod, click-click
   st.onReveal();
-  const home = idlePose(rig, L);
+  const home = idlePose(L);
   await together(
     tween(rig.hx, home.wx, ms(650), ease.out),
     tween(rig.hy, home.wy, ms(650), ease.out),
@@ -288,7 +287,7 @@ export async function playIntro(st: Stage, run: Run) {
 
 /** Springs that make the arm breathe and follow the pointer. Returns a function that stops them. */
 export function startIdle(rig: Rig, L: Layout, pointer: { x: number; y: number; active: boolean }) {
-  const home = idlePose(rig, L);
+  const home = idlePose(L);
   const t0 = performance.now();
   const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi);
   const look = () => {

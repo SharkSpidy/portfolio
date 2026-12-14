@@ -138,7 +138,7 @@ export default function NameStage({
       it.scale.v = 1;
       it.op.v = 1;
     });
-    const home = idlePose(rig, layout);
+    const home = idlePose(layout);
     rig.stopSprings();
     rig.baseX.v = home.bx;
     rig.hx.v = home.wx;
