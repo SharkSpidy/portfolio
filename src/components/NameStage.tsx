@@ -53,7 +53,7 @@ export default function NameStage({
     letters: Letters;
     layout: Layout;
     run: Run;
-    pointer: { x: number; y: number; active: boolean };
+    pointer: { x: number; y: number; cx: number; cy: number; active: boolean };
     lineRanges: { from: number; to: number }[];
     reacting: boolean;
     started: boolean;
@@ -97,17 +97,27 @@ export default function NameStage({
       letters,
       layout,
       run: { skipped: false, cancelled: false },
-      pointer: { x: 0, y: 0, active: false },
+      pointer: { x: 0, y: 0, cx: 0, cy: 0, active: false },
       lineRanges,
       reacting: false,
       started: false,
     };
-    const unframe = engine.onFrame(() => letters.apply(rig));
+    const unframe = engine.onFrame(() => {
+      letters.apply(rig);
+      const st = stage.current;
+      if (st?.pointer.active && svgRef.current) {
+        const r = svgRef.current.getBoundingClientRect();
+        st.pointer.x = st.pointer.cx - r.left;
+        st.pointer.y = st.pointer.cy - r.top;
+      }
+    });
 
     const onMove = (e: PointerEvent) => {
-      const r = svgRef.current?.getBoundingClientRect();
-      if (!r || !stage.current) return;
-      stage.current.pointer = { x: e.clientX - r.left, y: e.clientY - r.top, active: e.pointerType === "mouse" };
+      const p = stage.current?.pointer;
+      if (!p) return;
+      p.cx = e.clientX;
+      p.cy = e.clientY;
+      p.active = e.pointerType === "mouse";
     };
     const onLeave = () => stage.current && (stage.current.pointer.active = false);
     window.addEventListener("pointermove", onMove, { passive: true });
@@ -138,7 +148,7 @@ export default function NameStage({
       it.scale.v = 1;
       it.op.v = 1;
     });
-    const home = idlePose(layout);
+    const home = idlePose(rig, layout);
     rig.stopSprings();
     rig.baseX.v = home.bx;
     rig.hx.v = home.wx;

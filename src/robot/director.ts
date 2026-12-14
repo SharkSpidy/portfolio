@@ -40,7 +40,7 @@ export interface Stage {
 }
 
 /** Where the arm waits when the show is over. */
-export function idlePose(L: Layout) {
+export function idlePose(rig: Rig, L: Layout) {
   const mobile = L.W < 640;
   const bx = mobile ? L.W * 0.74 : Math.min(L.W - 190 * L.s - 40, L.W * 0.84);
   const sh = L.floorY - ARM.SH * L.s;
@@ -52,7 +52,7 @@ export async function playIntro(st: Stage, run: Run) {
   const s = L.s;
   const sh = L.floorY - ARM.SH * s;
   // global tempo: scripted durations are authored at 1x and compressed to hit the 6.2s brief
-  const K = 0.7;
+  const K = 0.77;
   const ms = (n: number) => (run.skipped ? 0 : n * K);
   const pause = (n: number) => (run.skipped ? Promise.resolve() : wait(n * K));
   const items = letters.items;
@@ -162,6 +162,7 @@ export async function playIntro(st: Stage, run: Run) {
   // proud pull-back: roll away a little, claw slightly open, admiring the work
   const nameRight = Math.max(...items.map((it) => it.cx + it.w / 2));
   const nameTop = Math.min(...items.map((it) => it.cy - it.h / 2));
+  const nameMidY = (nameTop + Math.max(...items.map((it) => it.cy + it.h / 2))) / 2;
   const pull = { x: nameRight + 60 * s + 90, y: nameTop - 26 };
   await together(goTip(pull.x, pull.y, 10, 460, ease.out), openTo(0.4, 460, ease.out));
   await pause(520);
@@ -269,7 +270,7 @@ export async function playIntro(st: Stage, run: Run) {
   /* ------------------------------ Act 4 ------------------------------ */
   // relief: pull back, nod, click-click
   st.onReveal();
-  const home = idlePose(L);
+  const home = idlePose(rig, L);
   await together(
     tween(rig.hx, home.wx, ms(650), ease.out),
     tween(rig.hy, home.wy, ms(650), ease.out),
@@ -287,15 +288,15 @@ export async function playIntro(st: Stage, run: Run) {
 
 /** Springs that make the arm breathe and follow the pointer. Returns a function that stops them. */
 export function startIdle(rig: Rig, L: Layout, pointer: { x: number; y: number; active: boolean }) {
-  const home = idlePose(L);
+  const home = idlePose(rig, L);
   const t0 = performance.now();
   const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi);
   const look = () => {
     if (!pointer.active) return { dx: 0, dy: 0, a: 0 };
     return {
-      dx: clamp((pointer.x - rig.wrist.x) * 0.07, -46, 46),
-      dy: clamp((pointer.y - rig.wrist.y) * 0.05, -30, 30),
-      a: clamp(Math.atan2(rig.wrist.x - pointer.x, pointer.y - rig.wrist.y) * (180 / Math.PI) * 0.55, -38, 38),
+      dx: clamp((pointer.x - rig.wrist.x) * 0.09, -60, 60),
+      dy: clamp((pointer.y - rig.wrist.y) * 0.06, -34, 34),
+      a: clamp(Math.atan2(rig.wrist.x - pointer.x, pointer.y - rig.wrist.y) * (180 / Math.PI) * 0.8, -60, 60),
     };
   };
   spring(rig.baseX, () => home.bx + Math.sin((performance.now() - t0) / 2300) * 2.5, 60, 9);

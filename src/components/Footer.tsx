@@ -6,12 +6,14 @@ import Reveal from "./Reveal";
 import SectionLabel from "./SectionLabel";
 import WordReveal from "./WordReveal";
 import CopyEmail from "./CopyEmail";
+import FooterArm from "./FooterArm";
 
 export default function Footer() {
   return (
     <footer id="contact" className="relative overflow-hidden border-t border-line px-6 py-20 sm:px-10 sm:py-24 lg:px-16">
       <div aria-hidden className="absolute -bottom-40 right-0 h-80 w-[36rem] rounded-full bg-accent/10 blur-3xl animate-drift" />
-      <div className="relative mx-auto max-w-4xl">
+      <FooterArm />
+      <div className="relative z-10 mx-auto max-w-4xl">
         <div>
           <SectionLabel as="p">04 / Contact</SectionLabel>
           <h2 className="mt-6 font-display text-4xl font-semibold leading-tight text-fg sm:text-6xl">
