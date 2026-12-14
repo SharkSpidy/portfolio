@@ -52,7 +52,7 @@ export async function playIntro(st: Stage, run: Run) {
   const s = L.s;
   const sh = L.floorY - ARM.SH * s;
   // global tempo: scripted durations are authored at 1x and compressed to hit the 6.2s brief
-  const K = 0.77;
+  const K = 0.924;
   const ms = (n: number) => (run.skipped ? 0 : n * K);
   const pause = (n: number) => (run.skipped ? Promise.resolve() : wait(n * K));
   const items = letters.items;
